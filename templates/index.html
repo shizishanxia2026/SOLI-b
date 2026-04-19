@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>固定资产折旧摊销计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-group .help-text {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 5px;
+        }
+        
+        .method-explanation {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result-section {
+            display: none;
+        }
+        
+        .result-section.show {
+            display: block;
+        }
+        
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .summary-item {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .summary-item .label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .summary-item .value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: right;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+            position: sticky;
+            top: 0;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        tr:nth-child(even) {
+            background: #fafafa;
+        }
+        
+        tr:nth-child(even):hover {
+            background: #f8f9fa;
+        }
+        
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .error.show {
+            display: block;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 900px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>固定资产折旧摊销计算器</h1>
+            <p>支持直线法、双倍余额递减法、年数总和法和工作量法</p>
+        </div>
+        
+        <div class="content">
+            <div class="card">
+                <h2 class="card-title">输入参数</h2>
+                
+                <form id="calculatorForm">
+                    <div class="form-group">
+                        <label for="method">折旧方法</label>
+                        <select id="method" required>
+                            <option value="straight_line">直线法（平均年限法）</option>
+                            <option value="double_declining">双倍余额递减法</option>
+                            <option value="sum_of_years">年数总和法</option>
+                            <option value="units_of_production">工作量法</option>
+                        </select>
+                        <div class="method-explanation" id="methodExplanation">
+                            <strong>直线法（平均年限法）：</strong>将固定资产的应计折旧额均衡地分摊到固定资产预计使用寿命内，每期折旧额相等。
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="original_value">固定资产原值（元）</label>
+                        <input type="number" id="original_value" min="0" step="0.01" required placeholder="例如：100000">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="residual_value">预计净残值（元）</label>
+                        <input type="number" id="residual_value" min="0" step="0.01" required placeholder="例如：5000">
+                        <div class="help-text">预计净残值率通常为3%-5%</div>
+                    </div>
+                    
+                    <div class="form-group" id="usefulLifeGroup">
+                        <label for="useful_life">预计使用年限（年）</label>
+                        <input type="number" id="useful_life" min="1" required placeholder="例如：10">
+                        <div class="help-text">常见固定资产折旧年限：房屋建筑物20年，机器设备10年，电子设备3年</div>
+                    </div>
+                    
+                    <div class="form-group" id="totalUnitsGroup" style="display: none;">
+                        <label for="total_units">预计总工作量</label>
+                        <input type="number" id="total_units" min="1" placeholder="例如：100000">
+                        <div class="help-text">例如：总行驶里程、总工作小时数等</div>
+                    </div>
+                    
+                    <div class="form-group" id="annualUnitsGroup" style="display: none;">
+                        <label for="annual_units">每年工作量（用逗号分隔）</label>
+                        <input type="text" id="annual_units" placeholder="例如：20000, 25000, 30000">
+                        <div class="help-text">按年份顺序输入每年的工作量，用逗号分隔</div>
+                    </div>
+                    
+                    <button type="submit" class="btn" id="calculateBtn">计算折旧</button>
+                </form>
+                
+                <div class="error" id="errorMessage"></div>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 10px; color: #666;">计算中...</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">计算结果</h2>
+                
+                <div class="result-section" id="resultSection">
+                    <div class="summary" id="summarySection">
+                        <div class="summary-item">
+                            <div class="label">折旧方法</div>
+                            <div class="value" id="methodName">-</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="label">固定资产原值</div>
+                            <div class="value" id="originalValueDisplay">-</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="label">预计净残值</div>
+                            <div class="value" id="residualValueDisplay">-</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="label">累计折旧总额</div>
+                            <div class="value" id="totalDepreciation">-</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="label">折旧年限</div>
+                            <div class="value" id="yearsCount">-</div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="text-align: left;">年份</th>
+                                    <th>本年折旧额</th>
+                                    <th>累计折旧额</th>
+                                    <th>年末净值</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultTable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; color: #888; padding: 40px;" id="placeholder">
+                    <p>请在左侧表单中输入参数并点击"计算折旧"按钮</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 折旧方法说明
+        const methodExplanations = {
+            straight_line: '<strong>直线法（平均年限法）：</strong>将固定资产的应计折旧额均衡地分摊到固定资产预计使用寿命内，每期折旧额相等。计算公式：年折旧额 = (原值 - 净残值) / 使用年限',
+            double_declining: '<strong>双倍余额递减法：</strong>在不考虑固定资产预计净残值的情况下，根据每期期初固定资产原价减去累计折旧后的余额和双倍的直线法折旧率计算固定资产折旧。最后两年改用直线法。',
+            sum_of_years: '<strong>年数总和法：</strong>将固定资产的原价减去预计净残值后的余额，乘以一个逐年递减的分数计算每年的折旧额。计算公式：年折旧率 = 尚可使用年限 / 预计使用年限的年数总和',
+            units_of_production: '<strong>工作量法：</strong>根据实际工作量计算每期应提折旧额。计算公式：单位工作量折旧额 = (原值 - 净残值) / 预计总工作量'
+        };
+        
+        // DOM元素
+        const methodSelect = document.getElementById('method');
+        const methodExplanation = document.getElementById('methodExplanation');
+        const usefulLifeGroup = document.getElementById('usefulLifeGroup');
+        const totalUnitsGroup = document.getElementById('totalUnitsGroup');
+        const annualUnitsGroup = document.getElementById('annualUnitsGroup');
+        const form = document.getElementById('calculatorForm');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const errorMessage = document.getElementById('errorMessage');
+        const loading = document.getElementById('loading');
+        const resultSection = document.getElementById('resultSection');
+        const placeholder = document.getElementById('placeholder');
+        
+        // 更新折旧方法说明
+        function updateMethodExplanation() {
+            const method = methodSelect.value;
+            methodExplanation.innerHTML = methodExplanations[method];
+            
+            // 显示/隐藏相关输入框
+            if (method === 'units_of_production') {
+                usefulLifeGroup.style.display = 'none';
+                totalUnitsGroup.style.display = 'block';
+                annualUnitsGroup.style.display = 'block';
+            } else {
+                usefulLifeGroup.style.display = 'block';
+                totalUnitsGroup.style.display = 'none';
+                annualUnitsGroup.style.display = 'none';
+            }
+        }
+        
+        // 监听折旧方法变化
+        methodSelect.addEventListener('change', updateMethodExplanation);
+        
+        // 初始化
+        updateMethodExplanation();
+        
+        // 表单提交处理
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // 隐藏错误信息和结果
+            errorMessage.classList.remove('show');
+            resultSection.classList.remove('show');
+            placeholder.style.display = 'block';
+            
+            // 显示加载状态
+            loading.classList.add('show');
+            calculateBtn.disabled = true;
+            
+            // 收集表单数据
+            const formData = {
+                method: methodSelect.value,
+                original_value: parseFloat(document.getElementById('original_value').value),
+                residual_value: parseFloat(document.getElementById('residual_value').value)
+            };
+            
+            // 根据折旧方法添加额外参数
+            if (formData.method === 'units_of_production') {
+                formData.total_units = parseFloat(document.getElementById('total_units').value);
+                formData.annual_units = document.getElementById('annual_units').value;
+            } else {
+                formData.useful_life = parseInt(document.getElementById('useful_life').value);
+            }
+            
+            try {
+                // 发送计算请求
+                const response = await fetch('/calculate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    // 显示结果
+                    displayResults(data);
+                } else {
+                    // 显示错误
+                    showError(data.error || '计算失败');
+                }
+            } catch (error) {
+                showError('网络错误，请稍后重试');
+            } finally {
+                // 隐藏加载状态
+                loading.classList.remove('show');
+                calculateBtn.disabled = false;
+            }
+        });
+        
+        // 显示计算结果
+        function displayResults(data) {
+            // 隐藏占位符，显示结果
+            placeholder.style.display = 'none';
+            resultSection.classList.add('show');
+            
+            // 更新汇总信息
+            document.getElementById('methodName').textContent = data.method_name;
+            document.getElementById('originalValueDisplay').textContent = formatCurrency(data.original_value);
+            document.getElementById('residualValueDisplay').textContent = formatCurrency(data.residual_value);
+            document.getElementById('totalDepreciation').textContent = formatCurrency(data.total_depreciation);
+            document.getElementById('yearsCount').textContent = data.years + ' 年';
+            
+            // 更新表格
+            const tableBody = document.getElementById('resultTable');
+            tableBody.innerHTML = '';
+            
+            data.result.forEach(item => {
+                const row = document.createElement('tr');
+                
+                let rowHTML = `
+                    <td style="text-align: left;">第 ${item.year} 年</td>
+                    <td>${formatCurrency(item.depreciation)}</td>
+                    <td>${formatCurrency(item.accumulated_depreciation)}</td>
+                    <td>${formatCurrency(item.net_value)}</td>
+                `;
+                
+                row.innerHTML = rowHTML;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // 显示错误信息
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('show');
+        }
+        
+        // 格式化货币
+        function formatCurrency(value) {
+            return '¥ ' + value.toLocaleString('zh-CN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+    </script>
+</body>
+</html>
